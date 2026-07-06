@@ -28,22 +28,18 @@ async function a() {
 a();
 
 // 題目二： 各地區工作人士佔比人數
-// output 範例輸出格式
-// [
-//     {"台灣 - 北北基": "78%"},
-//     {"台灣 - 中彰投": "3%"}
-//     ...
-// ]
 async function b() {
   const data = await getData();
+  const amount = data.length;
   const areaNum = data.reduce((acc, { company }) => {
     if (!acc[company.area]) {
       acc[company.area] = 0
     }
-    { acc[company.area] += 1 };
+    acc[company.area] += (1 / amount) * 100;
+
     return acc;
   }, []);
-  console.log(areaNum)
+  console.log(areaNum);
   return areaNum;
 }
 
@@ -74,7 +70,7 @@ async function d() {
       temp[1] += 1;
     }
   }
-  console.log([`["有寫${temp[1]}人",{ no:"沒${temp[0]}人" }]`]);
+  console.log([`["有寫${temp[1]}人",{ no:"沒寫${temp[0]}人" }]`]);
   return [`["有寫${temp[1]}人",{ no:"沒寫${temp[0]}人" }]`]
 }
 
@@ -117,3 +113,14 @@ async function f() {
 }
 
 f();
+
+// 題目七：各年資的實體與遠端工作，平均薪水滿意度為？
+async function g() {
+  const data = await getData();
+  const salaryScore = data.reduce((acc, { company }) => {
+  return acc;
+  }, []);
+  return salaryScore;
+};
+
+g();
