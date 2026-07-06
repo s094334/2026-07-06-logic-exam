@@ -34,7 +34,7 @@ async function b() {
       acc[company.area] = 0
     }
     acc[company.area] += (1 / amount) * 100; // 將資料除以總數成乘百分之百，變成百分比
-    return acc;
+    return acc; // 回傳更新的 acc 
   }, {});
 
   // 補上這段：把物件轉成題目要的格式
@@ -86,7 +86,7 @@ async function e() {
       acc[company.industry] = {};
     }
     acc[company.industry][company.work] = (acc[company.industry][company.work] || 0) + 1; // 該產業下方再新增工作型態，並在指定的工作型態 +1
-    return acc;
+    return acc; // 回傳更新的 acc 
   }, {})
 
   // 補上這段：把物件轉成題目要的格式
@@ -113,14 +113,31 @@ async function f() {
     if (gender === '男性') {
       acc[company.industry]["男性比例"] = (acc[company.industry]["男性比例"] || 0 ) + 1;
       acc[company.industry]['男性產業滿意度'] = (acc[company.industry]["男性產業滿意度"] || 0) + Number(company.score || 0);
-    } else {
+    } else if (gender === '女性') {
       acc[company.industry]["女性比例"] = (acc[company.industry]["女性比例"] || 0 ) + 1;
       acc[company.industry]['女性產業滿意度'] = (acc[company.industry]["女性產業滿意度"] || 0) + Number(company.score || 0);
     }
     return acc;
   }, {});
-  console.log(industryGender);
-  return industryGender;
+
+  // 補上這段：把物件轉成題目要的格式
+  const result = {}; // 先給一個空物件
+  for (const [industry, genderObj] of Object.entries(industryGender)) { // 先拆產業以及產業底下的男女比例與產業滿意度 [key, value]
+    result[industry] = {}; // 給予每個產業一個空物件
+    const countMale = genderObj["男性比例"] || 0; // 計算每一個產業的男生總數
+    const countFemale = genderObj["女性比例"] || 0; // 計算每一個產業的女生總數
+    const total = countMale + countFemale; // 計算每一個產業的總人數
+    
+    result[industry] = {
+      // 三元運算：如果 total 或 男/女 人數是 0，則給與 0% 或 0分
+      男性比例: total ? `${((countMale / total) * 100).toFixed(0)}%` : '0%', // 計算男生比例，並四捨五入成整數
+      女性比例: total ? `${((countFemale / total) * 100).toFixed(0)}%` : '0%', // 計算女生比例，並四捨五入成整數
+      男性產業滿意度: countMale ? `${(genderObj["男性產業滿意度"] / countMale).toFixed(1)}分` : '0分', // 計算男生產業滿意度，並四捨五入成留小數點一位
+      女性產業滿意度: countFemale ? `${(genderObj["女性產業滿意度"] / countFemale).toFixed(1)}分` : '0分', // 計算女生產業滿意度，並四捨五入成留小數點一位
+    }
+  }
+  console.log(result)
+  return result;
 }
 
 f();
