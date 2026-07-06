@@ -168,7 +168,7 @@ async function g() {
         entry['實體辦公室的平均薪水滿意度'] = `${avg}分`;
       } else if (work === '遠端工作') {
         entry['遠端工作的平均薪水滿意度'] = `${avg}分`;
-      } else {
+      } else if (work === '混合制') {
         entry['混合制的平均薪水滿意度'] = `${avg}分`;
       }
     }
