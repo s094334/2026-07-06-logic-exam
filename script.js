@@ -40,10 +40,10 @@ async function b() {
     if (!acc[company.area]) {
       acc[company.area] = 0
     }
-    acc[company.area] += 1;
+    { acc[company.area] += 1 };
     return acc;
-  }, {});
-  console.log(areaNum);
+  }, []);
+  console.log(areaNum)
   return areaNum;
 }
 
@@ -96,3 +96,24 @@ async function e() {
 
 e();
 
+// 題目六：各產業的男女性比例，與產業滿意度
+async function f() {
+  const data = await getData();
+  const industryGender = data.reduce((acc, { company, gender }) => {
+    if(!acc[company.industry]) {
+      acc[company.industry] = {};
+    }
+    if (gender === '男性') {
+      acc[company.industry]["男性比例"] = (acc[company.industry]["男性比例"] || 0 ) + 1;
+      acc[company.industry]['男性產業滿意度'] = (acc[company.industry]["男性產業滿意度"] || 0) + Number(company.score || 0);
+    } else {
+      acc[company.industry]["女性比例"] = (acc[company.industry]["女性比例"] || 0 ) + 1;
+      acc[company.industry]['女性產業滿意度'] = (acc[company.industry]["女性產業滿意度"] || 0) + Number(company.score || 0);
+    }
+    return acc;
+  }, {});
+  console.log(industryGender);
+  return industryGender;
+}
+
+f();
