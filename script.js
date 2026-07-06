@@ -105,9 +105,9 @@ e();
 
 // 題目六：各產業的男女性比例，與產業滿意度
 async function f() {
-  const data = await getData();
-  const industryGender = data.reduce((acc, { company, gender }) => {
-    if(!acc[company.industry]) {
+  const data = await getData(); // 取得前端從業人員資料
+  const industryGender = data.reduce((acc, { company, gender }) => { // 使用 reduce 把 data 依各產業累加到 acc 物件裡
+    if(!acc[company.industry]) { // 如果物件裡沒有這個產業，新增這個 key 並給他一個空物件
       acc[company.industry] = {};
     }
     if (gender === '男性') {
@@ -144,11 +144,39 @@ f();
 
 // 題目七：各年資的實體與遠端工作，平均薪水滿意度為？
 async function g() {
-  const data = await getData();
-  const salaryScore = data.reduce((acc, { company }) => {
-  return acc;
-  }, []);
-  return salaryScore;
+  const data = await getData(); // 取得前端從業人員資料
+  const salaryScore = data.reduce((acc, { company }) => { // 使用 reduce 把 data 依各年資累加到 acc 物件裡
+    if (!acc[company.job_tenure]) {
+      acc[company.job_tenure] = {}; // 如果物件裡沒有這個年資，新增這個 key 並給他一個空物件
+    }
+    if (!acc[company.job_tenure][company.work]) {
+      acc[company.job_tenure][company.work] = { score: 0, count: 0 }; // 如果年資下方沒有工作型態，新增這個 key 並給他分數 0 跟數量 0，等下計算可以放在這裡
+    }
+    acc[company.job_tenure][company.work].score += Number(company.salary_score || 0); // 將薪水滿意度分數加上
+    acc[company.job_tenure][company.work].count += 1;  // 人數加一
+    return acc;
+  }, {});
+
+  const result = []; // 先給一個空陣列
+  for (const [tenure, salaryObj] of Object.entries(salaryScore)) { // 先拆年資以及年資下方的工作型態物件 [key, value]
+    const entry = {}; // 讓內層迴圈可以先暫存在這裡
+
+    for (const [work, scoreObj] of Object.entries(salaryObj)) { // 將工作型態物件拆成 [key, value]
+      const avg = (scoreObj.score / scoreObj.count).toFixed(1); // 總分除以總人數，算出平均值後四捨五入到小數點後一位
+      // 把原始的名稱換成題目規定的 key
+      if (work === '實體辦公室') {
+        entry['實體辦公室的平均薪水滿意度'] = `${avg}分`;
+      } else if (work === '遠端工作') {
+        entry['遠端工作的平均薪水滿意度'] = `${avg}分`;
+      } else {
+        entry['混合制的平均薪水滿意度'] = `${avg}分`;
+      }
+    }
+
+    result.push({ [`工作經驗${tenure}`]: entry }); // 將資料 push 進 result
+  }
+  console.log(result);
+  return result;
 };
 
 g();
