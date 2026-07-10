@@ -83,6 +83,7 @@ d(); // 執行 d()
 async function e() {
   const users = await getUsers(); // 取得前端從業人員資料
   const industryNum = users.reduce((obj, { company }) => { // 使用 reduce 把 users 依各產業累加到 obj 物件裡
+    if (!company) return obj;
     if (!obj[company.industry]) { // 如果物件裡沒有這個產業，新增這個 key 並給他一個空物件
       obj[company.industry] = {};
     }
@@ -108,6 +109,7 @@ e(); // 執行 e()
 async function f() {
   const users = await getUsers(); // 取得前端從業人員資料
   const industryGender = users.reduce((obj, { company, gender }) => { // 使用 reduce 把 users 依各產業累加到 obj 物件裡
+    if (!company || !gender) return obj;
     if(!obj[company.industry]) { // 如果物件裡沒有這個產業，新增這個 key 並給他一個空物件
       obj[company.industry] = {};
     }
@@ -155,6 +157,7 @@ f(); // 執行 f()
 async function g() {
   const users = await getUsers(); // 取得前端從業人員資料
   const salaryScore = users.reduce((obj, { company }) => { // 使用 reduce 把 objs 依各年資累加到 obj 物件裡
+    if (!company) return obj;
     if (!obj[company.job_tenure]) {
       obj[company.job_tenure] = {}; // 如果物件裡沒有這個年資，新增這個 key 並給他一個空物件
     }
